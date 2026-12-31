@@ -3,7 +3,7 @@
    Empty = demo mode: canned answers from public site knowledge only. No keys here, ever. */
 (function () {
   "use strict";
-  var WORKER_URL = ""; // e.g. "https://ioannis-ai.<account>.workers.dev"
+  var WORKER_URL = "https://ioannis-chalellis-ai.johnchal711.workers.dev"; // e.g. "https://ioannis-ai.<account>.workers.dev"
   var CONTACT_EMAIL = "johnchal711@gmail.com";
 
   var STR = {
