@@ -5,7 +5,7 @@ workers_dev = true
 
 [vars]
 # Cheap/fast default; change only after checking current Groq free-tier models.
-GROQ_MODEL = "llama-3.1-8b-instant"
+GROQ_MODEL = "openai/gpt-oss-20b"
 ALLOWED_ORIGIN = "https://johnchal711.github.io,http://localhost:8000,http://127.0.0.1:8000"
 
 # Secret, set once (never commit):  wrangler secret put GROQ_API_KEY
