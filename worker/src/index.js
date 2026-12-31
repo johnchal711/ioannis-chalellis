@@ -139,21 +139,26 @@ function proposeSlots(busy, nowMs, cfg) {
     cand.add(be);
     cand.add(be + 60 * 60000);
   }
-  // Fallback if calendar is empty / no adjacent slot survives: a few daytime slots.
-  if (!cand.size) for (let d = 0; d < cfg.daysAhead; d++)
-    for (const h of [9, 11, 14, 16]) cand.add(nowMs + d * 86400000 + h * 3600000);
+  // Only if calendar has no busy blocks: limited daytime slots (not all-day grid).
+  if (!busy.length) {
+    const base = new Date(nowMs); base.setUTCHours(0,0,0,0);
+    for (let d = 1; d <= Math.min(cfg.daysAhead, 7); d++)
+      for (const h of [10, 14]) cand.add(base.getTime() + d * 86400000 + h * 3600000);
+  }
   return [...cand]
     .filter(t => t > nowMs && t <= horizon)
     .filter(t => isWorkingSlot(t, cfg))
     .filter(t => !overlaps(t, t + cfg.minutes * 60000, busy))
     .sort((a, b) => a - b)
     .slice(0, cfg.maxSlots)
-    .map(t => ({ start: new Date(t).toISOString(), end: new Date(t + cfg.minutes * 60000).toISOString(), timeZone: TZ }));
+    .map(t => ({ start: new Date(t).toISOString(), end: new Date(t + cfg.minutes * 60000).toISOString(), timeZone: TZ,
+      label: new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(t)) }));
 }
 
 const configured = env => !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.GOOGLE_REFRESH_TOKEN);
 const notConfigured = (env, req, json) => json(env, req, 501, {
-  status: "not_configured",
+  status: "not_configured", error: "not_configured",
+  missing: ["GOOGLE_CLIENT_ID","GOOGLE_CLIENT_SECRET","GOOGLE_REFRESH_TOKEN"].filter(k => !env[k]),
   message: "Calendar booking is not connected yet. Please email johnchal711@gmail.com to arrange a call."
 });
 
@@ -189,8 +194,8 @@ async function availability(env, req, json) {
     const token = await accessToken(env);
     const busy = await freeBusy(env, token,
       new Date(now).toISOString(), new Date(now + cfg.daysAhead * 86400000).toISOString());
-    return json(env, req, 200, { status: "ok", timeZone: TZ, meetingMinutes: cfg.minutes,
-      slots: proposeSlots(busy, now, cfg) });
+    return json(env, req, 200, { status: "ok", service: "consultation", timezone: TZ, timeZone: TZ, meetingMinutes: cfg.minutes,
+      slots: proposeSlots(busy, now, cfg).slice(0, 12) });
   } catch { return json(env, req, 502, { error: "calendar_provider_error" }); }
 }
 
@@ -202,7 +207,7 @@ async function booking(env, req, body, json) {
       message: "Please confirm before anything is booked." });
   if (!configured(env)) return notConfigured(env, req, json);
   const cfg = config(env);
-  const startMs = Date.parse(body.start || "");
+  const startMs = Date.parse(body.start || body.slot || body.startTime || "");
   if (!Number.isFinite(startMs) || startMs <= Date.now() || !isWorkingSlot(startMs, cfg))
     return json(env, req, 400, { error: "invalid_slot" });
   const endMs = startMs + cfg.minutes * 60000;
@@ -240,6 +245,7 @@ async function booking(env, req, body, json) {
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(env, req) });
+    if (req.method === "GET") return new Response("Ioannis Chalellis AI assistant is running.", { status: 200, headers: { "Content-Type": "text/plain", ...cors(env, req) } });
     if (req.method !== "POST") return json(env, req, 405, { error: "method_not_allowed" });
     if (rateLimited(req)) return json(env, req, 429, { error: "rate_limited" });
     let body;
