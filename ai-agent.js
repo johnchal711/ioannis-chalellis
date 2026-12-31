@@ -225,11 +225,11 @@
     fetch(WORKER_URL.replace(/\/$/, "") + "/availability", {
       method: "POST", headers: { "Content-Type": "application/json" }, body: "{}"
     }).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d || d.status !== "ok" || !d.slots || !d.slots.length) {
+      if (!d || (d.status && d.status !== "ok") || !d.slots || !d.slots.length) {
         slotsBox.textContent = (d && d.message) || STR[lang].bookingStub; return;
       }
       slotsBox.innerHTML = "";
-      d.slots.forEach(function (s) {
+      d.slots.slice(0, 12).forEach(function (s) {
         var b = document.createElement("button");
         b.type = "button"; b.className = "ic-ai-slot"; b.setAttribute("aria-pressed", "false");
         b.textContent = new Intl.DateTimeFormat(lang === "el" ? "el-GR" : "en-GB",
