@@ -26,3 +26,7 @@
 .ic-ai-inline-form button{border:0;border-radius:999px;background:var(--ic-accent);color:#fff;padding:.65rem 1rem;font:inherit;font-weight:700;cursor:pointer}
 @media (max-width:640px){#ic-ai-panel{right:.5rem;bottom:4.8rem;width:calc(100vw - 1rem);height:min(640px,calc(100dvh - 6rem))}#ic-ai-toggle{right:.5rem;bottom:.5rem}}
 @media (prefers-reduced-motion:reduce){#ic-ai-root *{transition:none!important;animation:none!important}}
+.ic-ai-slots{display:flex;flex-wrap:wrap;gap:.4rem;font-size:.88rem}
+.ic-ai-inline-form button.ic-ai-slot{border:1px solid var(--ic-line);background:#fff;color:var(--ic-accent);padding:.4rem .7rem;font-size:.85rem}
+.ic-ai-inline-form button.ic-ai-slot[aria-pressed="true"]{background:var(--ic-accent);color:#fff}
+.ic-ai-inline-form input[type="checkbox"]{width:auto}

@@ -1,9 +1,9 @@
-/* Ioannis Chalellis AI assistant — Stage 1
+/* Ioannis Chalellis AI assistant — Stage 3 (calendar booking)
    Set WORKER_URL after deploying worker/ (see README-STAGE1.md).
    Empty = demo mode: canned answers from public site knowledge only. No keys here, ever. */
 (function () {
   "use strict";
-  var WORKER_URL = "https://ioannis-chalellis-ai.johnchal711.workers.dev"; // e.g. "https://ioannis-ai.<account>.workers.dev"
+  var WORKER_URL = "https://ioannis-chalellis-ai.johnchal711.workers.dev";
   var CONTACT_EMAIL = "johnchal711@gmail.com";
 
   var STR = {
@@ -207,8 +207,58 @@
       }
     });
   }
+  function bookingForm() {
+      if (!WORKER_URL) { addMsg(STR[lang].bookingStub, "bot"); return; }
+    var wrap = document.createElement("div");
+    wrap.className = "ic-ai-msg bot";
+    wrap.innerHTML = '<form class="ic-ai-inline-form">' +
+      '<label>Name <input name="name" required maxlength="100"></label>' +
+      '<label>Email <input name="email" type="email" required maxlength="150"></label>' +
+      '<label>Topic <input name="topic" maxlength="200"></label>' +
+      '<div class="ic-ai-slots" role="group" aria-label="Proposed times (UK)">' +
+      (lang === "el" ? "Φόρτωση διαθέσιμων ωρών…" : "Loading proposed times (UK)…") + '</div>' +
+      '<label><input type="checkbox" name="confirm"> ' +
+      (lang === "el" ? "Επιβεβαιώνω το ραντεβού." : "I confirm this booking.") + '</label>' +
+      '<button type="submit">' + (lang === "el" ? "Κλείσιμο ραντεβού" : "Book selected time") + '</button></form>';
+    log.appendChild(wrap); log.scrollTop = log.scrollHeight;
+    var slotsBox = wrap.querySelector(".ic-ai-slots"), selected = null;
+    fetch(WORKER_URL.replace(/\/$/, "") + "/availability", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: "{}"
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || d.status !== "ok" || !d.slots || !d.slots.length) {
+        slotsBox.textContent = (d && d.message) || STR[lang].bookingStub; return;
+      }
+      slotsBox.innerHTML = "";
+      d.slots.forEach(function (s) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "ic-ai-slot"; b.setAttribute("aria-pressed", "false");
+        b.textContent = new Intl.DateTimeFormat(lang === "el" ? "el-GR" : "en-GB",
+          { timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short",
+            hour: "2-digit", minute: "2-digit" }).format(new Date(s.start)) + " UK";
+        b.addEventListener("click", function () {
+          selected = s.start;
+          slotsBox.querySelectorAll(".ic-ai-slot").forEach(function (x) {
+            x.setAttribute("aria-pressed", String(x === b)); });
+        });
+        slotsBox.appendChild(b);
+      });
+    }).catch(function () { slotsBox.textContent = STR[lang].bookingStub; });
+    wrap.querySelector("form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var f = new FormData(e.target);
+      if (!selected) { addMsg(lang === "el" ? "Επιλέξτε πρώτα ώρα." : "Please choose a proposed time first.", "bot"); return; }
+      if (!f.get("confirm")) { addMsg(STR[lang].confirmNeeded, "bot"); return; }
+      fetch(WORKER_URL.replace(/\/$/, "") + "/booking", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: f.get("name"), email: f.get("email"),
+          topic: f.get("topic") || "", start: selected, confirmed: true, lang: lang })
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        addMsg(((d && d.message) || STR[lang].fallback) + (d && d.meetLink ? " " + d.meetLink : ""), "bot");
+      }).catch(function () { addMsg(STR[lang].fallback, "bot"); });
+    });
+  }
   $("ic-ai-enquiry").addEventListener("click", function () { inlineForm("enquiry"); });
-  $("ic-ai-booking").addEventListener("click", function () { inlineForm("booking"); });
+  $("ic-ai-booking").addEventListener("click", function () { bookingForm(); });
 
   applyLang();
 })();
