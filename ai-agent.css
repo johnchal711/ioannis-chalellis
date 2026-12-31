@@ -1,0 +1,28 @@
+/* Ioannis Chalellis AI assistant — Stage 1. Matches site palette, self-contained. */
+#ic-ai-root{--ic-accent:#14532d;--ic-accent2:#b45309;--ic-ink:#1c2733;--ic-muted:#4a5a6a;--ic-bg:#fdfcf8;--ic-line:#e3ded2;font-family:"Atkinson Hyperlegible",Verdana,"Segoe UI",Arial,sans-serif;color:var(--ic-ink)}
+#ic-ai-toggle{position:fixed;right:1rem;bottom:1rem;z-index:9999;min-height:52px;padding:.8rem 1.2rem;border:0;border-radius:999px;background:var(--ic-accent);color:#fff;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#ic-ai-toggle:focus-visible,#ic-ai-panel button:focus-visible,#ic-ai-panel input:focus-visible,#ic-ai-panel textarea:focus-visible,#ic-ai-panel select:focus-visible{outline:3px solid var(--ic-accent2);outline-offset:2px}
+#ic-ai-panel{position:fixed;right:1rem;bottom:5.2rem;z-index:9999;width:min(400px,calc(100vw - 2rem));height:min(620px,calc(100dvh - 7rem));display:flex;flex-direction:column;background:var(--ic-bg);border:1px solid var(--ic-line);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.28);overflow:hidden}
+#ic-ai-panel[hidden]{display:none}
+.ic-ai-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.8rem 1rem;background:var(--ic-accent);color:#fff}
+.ic-ai-head strong{font-size:1rem;line-height:1.3}
+.ic-ai-head small{display:block;font-weight:400;opacity:.92}
+.ic-ai-tools{display:flex;gap:.35rem;flex-shrink:0}
+.ic-ai-tools button,.ic-ai-actions button{border:1px solid var(--ic-line);background:#fff;color:var(--ic-accent);border-radius:999px;padding:.35rem .7rem;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
+#ic-ai-log{flex:1;overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.7rem;background:#fff}
+.ic-ai-msg{max-width:88%;padding:.65rem .85rem;border-radius:14px;line-height:1.5;font-size:.95rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.ic-ai-msg.bot{align-self:flex-start;background:#eef4ee;border:1px solid var(--ic-line)}
+.ic-ai-msg.user{align-self:flex-end;background:var(--ic-accent);color:#fff}
+.ic-ai-actions{display:flex;flex-wrap:wrap;gap:.4rem;padding:.6rem 1rem;border-top:1px solid var(--ic-line);background:var(--ic-bg)}
+#ic-ai-form{display:flex;gap:.45rem;padding:.7rem;border-top:1px solid var(--ic-line);background:var(--ic-bg)}
+#ic-ai-input{flex:1;min-width:0;padding:.65rem .8rem;border:1px solid #b9c2b2;border-radius:12px;font:inherit;font-size:1rem}
+#ic-ai-form button{min-width:48px;min-height:48px;border:0;border-radius:12px;background:var(--ic-accent);color:#fff;font:inherit;font-weight:700;cursor:pointer;padding:.5rem .8rem}
+#ic-ai-form button.ic-ai-secondary{background:#fff;color:var(--ic-accent);border:1px solid var(--ic-line)}
+#ic-ai-form button[aria-pressed="true"]{background:var(--ic-accent2);color:#fff}
+.ic-ai-note{padding:0 1rem .7rem;margin:0;color:var(--ic-muted);font-size:.78rem;line-height:1.4;background:var(--ic-bg)}
+.ic-ai-inline-form{display:flex;flex-direction:column;gap:.5rem}
+.ic-ai-inline-form label{font-size:.88rem;font-weight:700}
+.ic-ai-inline-form input,.ic-ai-inline-form textarea,.ic-ai-inline-form select{width:100%;padding:.55rem;border:1px solid #b9c2b2;border-radius:10px;font:inherit;font-size:.95rem;box-sizing:border-box}
+.ic-ai-inline-form button{border:0;border-radius:999px;background:var(--ic-accent);color:#fff;padding:.65rem 1rem;font:inherit;font-weight:700;cursor:pointer}
+@media (max-width:640px){#ic-ai-panel{right:.5rem;bottom:4.8rem;width:calc(100vw - 1rem);height:min(640px,calc(100dvh - 6rem))}#ic-ai-toggle{right:.5rem;bottom:.5rem}}
+@media (prefers-reduced-motion:reduce){#ic-ai-root *{transition:none!important;animation:none!important}}
