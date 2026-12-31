@@ -56,9 +56,9 @@ async function chat(env, req, body) {
     .map(m => ({ role: m.role, content: clean(m.content, MAX_MESSAGE) })) : [];
   const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
-    headers: { "Authorization": `Bearer ${env.GROQ_API_KEY}`, "Content-Type": "application/json" },
+    headers: { "Authorization": `Bearer ${env.GROQ_API_KEY}`, "Content-Type": "application/json", "Accept": "application/json", "User-Agent": "ioannis-website/1.0" },
     body: JSON.stringify({
-      model: env.GROQ_MODEL || "llama-3.1-8b-instant",
+      model: env.GROQ_MODEL || "openai/gpt-oss-20b",
       max_tokens: 500, temperature: 0.4,
       messages: [{ role: "system", content: KNOWLEDGE }, ...history, { role: "user", content: message }]
     })
