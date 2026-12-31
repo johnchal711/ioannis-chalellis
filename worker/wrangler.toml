@@ -7,5 +7,13 @@ workers_dev = true
 # Cheap/fast default; change only after checking current Groq free-tier models.
 GROQ_MODEL = "openai/gpt-oss-20b"
 ALLOWED_ORIGIN = "https://johnchal711.github.io,http://localhost:8000,http://127.0.0.1:8000"
+GOOGLE_CALENDAR_ID = "primary"
+WORK_START_HOUR = "9"
+WORK_END_HOUR = "20"
+WORK_DAYS = "1,2,3,4,5,6"
+MEETING_MINUTES = "30"
+BOOKING_DAYS_AHEAD = "14"
 
-# Secret, set once (never commit):  wrangler secret put GROQ_API_KEY
+# Secrets, set once in Cloudflare dashboard (never commit / never in chat):
+#   GROQ_API_KEY, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN
+# See README-STAGE3.md
